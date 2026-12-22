@@ -3,8 +3,8 @@ Contributors: jp-secure, egsecuresolutions
 Donate link: -
 Tags: security, login lock, login alert, captcha, pingback
 Requires at least: 6.0
-Tested up to: 7.1
-Stable tag: 1.8.11
+Tested up to: 7.2
+Stable tag: 1.8.12
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -67,6 +67,11 @@ This plugin is translated by the community. We appreciate your help with transla
 For FAQs, see the [English](https://www.jp-secure.com/siteguard_wp_plugin_en/faq.html) or [Japanese](https://www.jp-secure.com/siteguard_wp_plugin/faq.html) documentation.
 
 == Changelog ==
+
+= 1.8.12 =
+
+* CAPTCHA: fixed a fatal error (HTTP 500) on PHP 8 when the CAPTCHA fields were submitted as arrays, on the login, lost password, registration and comment forms. The CAPTCHA could not be bypassed this way, but these requests were not counted by login lock, and the error appeared only for existing user names, which undermined the uniform login error. They are now rejected as an invalid CAPTCHA.
+* Rename Login: fixed a fatal error (HTTP 500) on PHP 8 when the email address field of the login URL rescue form was submitted as an array.
 
 = 1.8.11 =
 

@@ -250,7 +250,20 @@ class SiteGuardReallySimpleCaptcha extends SiteGuard_Base {
 		 * Check a response against the code kept in the (private) answer file.
 		 */
 	public function check( $prefix, $response, $remove = false ) {
-		if ( 0 == strlen( $prefix ) ) {
+		// Both come straight from the request, and a field can be posted as an
+		// array (siteguard_captcha[]=x). On PHP 8 strlen()/strtoupper() then
+		// throw a TypeError, the request ends in a 500, the failure never
+		// reaches wp_login_failed and so is not counted by login lock, and the
+		// 500 tells existing user names apart from unknown ones. Anything but a
+		// string is a wrong answer -- and, like any wrong answer, it uses up the
+		// CAPTCHA, or the same image could be answered again and again.
+		if ( ! is_string( $prefix ) || '' === $prefix ) {
+			return false;
+		}
+		if ( ! is_string( $response ) ) {
+			if ( $remove ) {
+				$this->remove( $prefix );
+			}
 			return false;
 		}
 

@@ -487,7 +487,7 @@ class SiteGuard_RenameLogin extends SiteGuard_Base {
 		if ( '1' !== $siteguard_config->get( 'rescue_enable' ) ) {
 			return;
 		}
-		if ( ! isset( $_GET['siteguard_rescue'] ) || '1' !== (string) $_GET['siteguard_rescue'] ) {
+		if ( '1' !== self::request_string( $_GET, 'siteguard_rescue' ) ) {
 			return;
 		}
 
@@ -598,21 +598,33 @@ class SiteGuard_RenameLogin extends SiteGuard_Base {
 		}
 	}
 
+	/**
+	 * A request field as a string, or '' when it is missing or is not a string.
+	 *
+	 * Any field can be posted as an array (name[]=x). sanitize_email() calls
+	 * strlen() on its argument, so an array there was a TypeError on PHP 8 and
+	 * the rescue form answered 500 -- before the nonce was even looked at.
+	 */
+	private static function request_string( $source, $key ) {
+		return isset( $source[ $key ] ) && is_string( $source[ $key ] ) ? $source[ $key ] : '';
+	}
+
 	private function process_rescue_post() {
 		$start = (int) round( microtime( true ) * 1000 );
 
-		if ( ! isset( $_POST['siteguard_rescue_nonce'] ) || ! wp_verify_nonce( $_POST['siteguard_rescue_nonce'], 'siteguard_rescue' ) ) {
+		$nonce = self::request_string( $_POST, 'siteguard_rescue_nonce' );
+		if ( '' === $nonce || ! wp_verify_nonce( $nonce, 'siteguard_rescue' ) ) {
 			status_header( 400 );
 			$this->uniform_delay( $start );
-			$this->render_rescue_form( array( esc_html__( 'Invalid request.', 'siteguard' ) ), isset( $_POST['siteguard_rescue_email'] ) ? sanitize_email( $_POST['siteguard_rescue_email'] ) : '' );
+			$this->render_rescue_form( array( esc_html__( 'Invalid request.', 'siteguard' ) ), sanitize_email( self::request_string( $_POST, 'siteguard_rescue_email' ) ) );
 			return;
 		}
 
 		email_exists( 'dummy@example.com' );
 
-		$email = isset( $_POST['siteguard_rescue_email'] ) ? sanitize_email( $_POST['siteguard_rescue_email'] ) : '';
-		$cap   = isset( $_POST['siteguard_captcha'] ) ? sanitize_text_field( $_POST['siteguard_captcha'] ) : '';
-		$pref  = isset( $_POST['siteguard_captcha_prefix'] ) ? sanitize_text_field( $_POST['siteguard_captcha_prefix'] ) : '';
+		$email = sanitize_email( self::request_string( $_POST, 'siteguard_rescue_email' ) );
+		$cap   = sanitize_text_field( self::request_string( $_POST, 'siteguard_captcha' ) );
+		$pref  = sanitize_text_field( self::request_string( $_POST, 'siteguard_captcha_prefix' ) );
 
 		$errors = array();
 		if ( empty( $email ) || ! is_email( $email ) ) {

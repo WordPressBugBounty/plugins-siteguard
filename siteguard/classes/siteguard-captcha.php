@@ -140,7 +140,7 @@ class SiteGuard_CAPTCHA extends SiteGuard_Base {
 		echo '</p></div>';
 	}
 	private function check_captcha_with_cache() {
-		$current_prefix = isset( $_POST['siteguard_captcha_prefix'] ) ? $_POST['siteguard_captcha_prefix'] : '';
+		$current_prefix = isset( $_POST['siteguard_captcha_prefix'] ) && is_string( $_POST['siteguard_captcha_prefix'] ) ? $_POST['siteguard_captcha_prefix'] : '';
 		if ( $this->last_check_prefix !== $current_prefix ) {
 			$this->last_check_result = null;
 			$this->last_check_prefix = $current_prefix;
